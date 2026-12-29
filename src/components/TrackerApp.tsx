@@ -18,6 +18,7 @@ import { downloadLedgerPdf } from "@/lib/pdf";
 import { SAMPLE_EXPENSES } from "@/lib/sample";
 import {
   CATEGORIES,
+  EARLY_ACCESS_COPY,
   FREE_EXPENSE_LIMIT,
   type Category,
   type Expense,
@@ -158,7 +159,7 @@ export function TrackerApp() {
       return;
     }
     if (atFreeLimit) {
-      setError("Free starter includes 10 expenses. Join Pro early access for unlimited tracking.");
+      setError(`Free starter includes 10 expenses. ${EARLY_ACCESS_COPY}.`);
       return;
     }
     setEditing(null);
@@ -347,7 +348,7 @@ export function TrackerApp() {
           <strong style={{ fontFamily: "var(--font-serif), Georgia, serif", fontSize: 24 }}>CourtReady</strong>
         </Link>
         <div className="site-actions">
-          <ProButton className="btn btn-secondary" label={settings.isPro ? "Pro early access" : "Join Pro"} />
+          <ProButton className="btn btn-secondary" label={settings.isPro ? "Early Access" : "Join Early Access"} />
           <button type="button" className="btn btn-secondary" onClick={openSettings}>
             Case settings
           </button>

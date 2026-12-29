@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { recordAnalyticsEvent } from "@/lib/analytics";
 import { sql } from "@/lib/db";
+import { grantEarlyAccess } from "@/lib/earlyAccess";
 import { loadLedgerPayload } from "@/lib/ledger";
 import { assertSameOriginMutation, getLedger, jsonWithCookie } from "@/lib/session";
 import { isEmail } from "@/lib/validate";
@@ -40,9 +41,9 @@ export async function POST(request: Request) {
   }).catch(() => undefined);
 
   if (ledger) {
-    await sql(`update ledgers set is_pro = true, updated_at = now() where id = $1`, [ledger.id]);
+    await grantEarlyAccess(ledger.id);
     const updated = await getLedger(request);
-    if (updated) return jsonWithCookie({ ok: true, ...(await loadLedgerPayload(updated)) }, null);
+    if (updated) return jsonWithCookie({ ok: true, earlyAccess: true, ...(await loadLedgerPayload(updated)) }, null);
   }
 
   return jsonWithCookie({ ok: true }, null);

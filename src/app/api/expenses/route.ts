@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { sql } from "@/lib/db";
 import { countExpenses, loadLedgerPayload, nextReceiptRef } from "@/lib/ledger";
 import { assertSameOriginMutation, getLedger, jsonWithCookie } from "@/lib/session";
-import { FREE_EXPENSE_LIMIT, MAX_EXPENSES } from "@/lib/types";
+import { EARLY_ACCESS_COPY, FREE_EXPENSE_LIMIT, MAX_EXPENSES } from "@/lib/types";
 import {
   cleanMultiline,
   cleanText,
@@ -63,7 +63,7 @@ export async function POST(request: Request) {
   }
   if (!ledger.is_pro && count >= FREE_EXPENSE_LIMIT) {
     return Response.json(
-      { error: "Free starter includes 10 expenses. Join Pro early access for unlimited tracking.", code: "FREE_LIMIT" },
+      { error: `Free starter includes 10 expenses. ${EARLY_ACCESS_COPY}.`, code: "FREE_LIMIT" },
       { status: 402 },
     );
   }

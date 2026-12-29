@@ -50,11 +50,11 @@ export function ProButton({ className, label }: { className?: string; label: str
           <div className="card" style={{ width: "min(440px, 100%)", padding: 22 }} onClick={(event) => event.stopPropagation()}>
             <h2 style={{ margin: "0 0 8px", fontFamily: "var(--font-serif), Georgia, serif" }}>Join Pro / Early Access</h2>
             <p style={{ margin: "0 0 16px", color: "var(--muted)", lineHeight: 1.5 }}>
-              Pro will be $7/month for unlimited expenses, receipt storage, and court-ready PDF exports. Leave your email and we will unlock early access on this device.
+              Early Access: unlimited tracking free while Pro is in beta. Leave your email to join the waitlist and unlock unlimited expenses on this device. Paid Pro will be $7/month later.
             </p>
             {status === "done" ? (
               <p style={{ margin: 0, color: "var(--teal-dark)", fontWeight: 700 }}>
-                You are on the early access list. Unlimited tracking is unlocked on this device.
+                You are on the Early Access list. Unlimited tracking is unlocked on this device while Pro is in beta.
               </p>
             ) : (
               <form onSubmit={onSubmit} style={{ display: "grid", gap: 12 }}>
@@ -74,7 +74,7 @@ export function ProButton({ className, label }: { className?: string; label: str
                     Close
                   </button>
                   <button type="submit" className="btn btn-primary" disabled={status === "saving"}>
-                    {status === "saving" ? "Saving…" : "Join early access"}
+                    {status === "saving" ? "Saving…" : "Join Early Access"}
                   </button>
                 </div>
               </form>

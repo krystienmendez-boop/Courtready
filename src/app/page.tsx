@@ -42,7 +42,7 @@ export default function HomePage() {
           <strong style={{ fontFamily: "var(--font-serif), Georgia, serif", fontSize: 22 }}>CourtReady</strong>
         </Link>
         <div className="site-actions">
-          <ProButton className="btn btn-ghost" label="Join Pro" />
+          <ProButton className="btn btn-ghost" label="Join Early Access" />
           <Link href="/tracker" className="btn btn-primary">
             <span className="btn-label-full">Start Tracking Free</span>
             <span className="btn-label-short">Start free</span>
@@ -94,7 +94,7 @@ export default function HomePage() {
       <section id="pricing" className="shell" style={{ padding: "8px 0 72px" }}>
         <h2 style={{ fontFamily: "var(--font-serif), Georgia, serif", fontSize: 36, margin: "0 0 8px" }}>Simple, transparent pricing</h2>
         <p style={{ margin: "0 0 22px", color: "var(--muted)", maxWidth: 620 }}>
-          Start free. Upgrade when the ledger grows. No card required for early access.
+          Start free. Early Access: unlimited tracking free while Pro is in beta. No card required.
         </p>
         <div style={{ display: "grid", gap: 16, gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))" }}>
           <article className="card" style={{ padding: 24 }}>
@@ -119,9 +119,9 @@ export default function HomePage() {
               <li>Unlimited expenses</li>
               <li>Receipt storage</li>
               <li>Court-ready PDF exports</li>
-              <li>Early access while billing is set up</li>
+              <li>Early Access: unlimited tracking free while Pro is in beta</li>
             </ul>
-            <ProButton className="btn btn-primary" label="Join Pro / Early Access" />
+            <ProButton className="btn btn-primary" label="Join Early Access" />
           </article>
         </div>
       </section>
