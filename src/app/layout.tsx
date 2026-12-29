@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Fraunces, Source_Sans_3 } from "next/font/google";
+import { AnalyticsBeacon } from "@/components/AnalyticsBeacon";
 import "./globals.css";
 
 const sans = Source_Sans_3({
@@ -34,7 +35,10 @@ export default function RootLayout({
         <meta property="og:image:height" content="630" />
         <meta name="twitter:card" content="summary_large_image" />
       </head>
-      <body className={`${sans.variable} ${serif.variable} antialiased`}>{children}</body>
+      <body className={`${sans.variable} ${serif.variable} antialiased`}>
+        <AnalyticsBeacon />
+        {children}
+      </body>
     </html>
   );
 }

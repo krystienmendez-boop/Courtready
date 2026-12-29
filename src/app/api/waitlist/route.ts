@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { recordAnalyticsEvent } from "@/lib/analytics";
 import { sql } from "@/lib/db";
 import { loadLedgerPayload } from "@/lib/ledger";
 import { assertSameOriginMutation, getLedger, jsonWithCookie } from "@/lib/session";
@@ -30,6 +31,13 @@ export async function POST(request: Request) {
      on conflict ((lower(email))) do update set ledger_id = coalesce(excluded.ledger_id, waitlist.ledger_id)`,
     [randomUUID(), email, ledger?.id ?? null],
   );
+
+  await recordAnalyticsEvent({
+    request,
+    kind: "signup",
+    path: "/",
+    referrer: request.headers.get("referer"),
+  }).catch(() => undefined);
 
   if (ledger) {
     await sql(`update ledgers set is_pro = true, updated_at = now() where id = $1`, [ledger.id]);

@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
+import { trackProClick } from "@/components/AnalyticsBeacon";
 import { api } from "@/lib/client";
 
 export function ProButton({ className, label }: { className?: string; label: string }) {
@@ -34,7 +35,14 @@ export function ProButton({ className, label }: { className?: string; label: str
 
   return (
     <>
-      <button type="button" className={className} onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        className={className}
+        onClick={() => {
+          trackProClick();
+          setOpen(true);
+        }}
+      >
         {label}
       </button>
       {open ? (
