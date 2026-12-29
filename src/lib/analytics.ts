@@ -8,6 +8,8 @@ export const OWNER_STATS_PATH = "/owner-stats";
 const TRACKED_PATHS = new Set(["/", "/tracker"]);
 const TRACKED_EVENTS = new Set(["page_view", "pro_click", "signup"]);
 const MAX_EVENTS_PER_MINUTE = 40;
+const MAX_NETWORK_EVENTS_PER_MINUTE = 60;
+const MAX_GLOBAL_EVENTS_PER_MINUTE = 2000;
 
 export type AnalyticsEventKind = "page_view" | "pro_click" | "signup";
 
@@ -169,16 +171,40 @@ async function visitorHashFor(request: Request, visitorId: string | null): Promi
   const day = utcDay();
   const dailySalt = hmac(pepper, `day:${day}`);
   if (visitorId) return hmac(pepper, `vid:${visitorId}`);
-  const fallback = `${clientIp(request)}|${request.headers.get("user-agent") ?? ""}`;
-  return hmac(dailySalt, `ip:${fallback}`);
+  return hmac(dailySalt, `ip:${clientIp(request)}`);
 }
 
-async function recentEventCount(visitorHash: string): Promise<number> {
+async function networkHashFor(request: Request): Promise<string> {
+  const pepper = await getOrCreateSecret("visitor_pepper");
+  const dailySalt = hmac(pepper, `day:${utcDay()}`);
+  return hmac(dailySalt, `net:${clientIp(request)}`);
+}
+
+async function recentVisitorEventCount(visitorHash: string): Promise<number> {
   const rows = await sql<{ count: number }>(
     `select count(*)::int as count
      from analytics_events
      where visitor_hash = $1 and occurred_at > now() - interval '1 minute'`,
     [visitorHash],
+  );
+  return Number(rows[0]?.count ?? 0);
+}
+
+async function recentNetworkEventCount(networkHash: string): Promise<number> {
+  const rows = await sql<{ count: number }>(
+    `select count(*)::int as count
+     from analytics_events
+     where network_hash = $1 and occurred_at > now() - interval '1 minute'`,
+    [networkHash],
+  );
+  return Number(rows[0]?.count ?? 0);
+}
+
+async function recentGlobalEventCount(): Promise<number> {
+  const rows = await sql<{ count: number }>(
+    `select count(*)::int as count
+     from analytics_events
+     where occurred_at > now() - interval '1 minute'`,
   );
   return Number(rows[0]?.count ?? 0);
 }
@@ -201,13 +227,18 @@ export async function recordAnalyticsEvent(input: {
   }
 
   const visitorHash = await visitorHashFor(input.request, visitorId);
-  if ((await recentEventCount(visitorHash)) >= MAX_EVENTS_PER_MINUTE) {
+  const networkHash = await networkHashFor(input.request);
+  if (
+    (await recentVisitorEventCount(visitorHash)) >= MAX_EVENTS_PER_MINUTE ||
+    (await recentNetworkEventCount(networkHash)) >= MAX_NETWORK_EVENTS_PER_MINUTE ||
+    (await recentGlobalEventCount()) >= MAX_GLOBAL_EVENTS_PER_MINUTE
+  ) {
     return { setCookie };
   }
 
   await sql(
-    `insert into analytics_events (id, day, kind, path, referrer_host, visitor_hash)
-     values ($1, $2, $3, $4, $5, $6)`,
+    `insert into analytics_events (id, day, kind, path, referrer_host, visitor_hash, network_hash)
+     values ($1, $2, $3, $4, $5, $6, $7)`,
     [
       randomUUID(),
       utcDay(),
@@ -215,6 +246,7 @@ export async function recordAnalyticsEvent(input: {
       path,
       classifyReferrer(input.referrer, requestHost(input.request)),
       visitorHash,
+      networkHash,
     ],
   );
   return { setCookie };
