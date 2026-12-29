@@ -57,22 +57,62 @@ async function getOrCreateSecret(name: string): Promise<string> {
   return (await readSecret(name)) ?? value;
 }
 
+function readRuntimeEnv(name: string): string {
+  // Bracket access keeps Next from baking a build-time empty value into the server bundle.
+  return (process.env[name] ?? "").trim();
+}
+
 export async function getOwnerStatsToken(): Promise<string> {
-  const fromEnv = process.env.OWNER_STATS_TOKEN?.trim() ?? "";
+  const fromEnv = readRuntimeEnv("OWNER_STATS_TOKEN");
   if (fromEnv) return fromEnv;
-  if (published()) return "";
+  if (published() || readRuntimeEnv("CURSOR_APP_ID")) return "";
   return getOrCreateSecret("local_owner_stats_token");
 }
 
-export function ownerTokenMatches(provided: string | null | undefined, expected: string): boolean {
-  if (!provided || !expected || expected.length < 32) return false;
-  const left = Buffer.from(provided);
-  const right = Buffer.from(expected);
+function safeEqual(leftValue: string, rightValue: string): boolean {
+  const left = Buffer.from(leftValue);
+  const right = Buffer.from(rightValue);
   if (left.length !== right.length) {
     timingSafeEqual(right, right);
     return false;
   }
   return timingSafeEqual(left, right);
+}
+
+function stripOwnerKeyNoise(value: string): string {
+  return value.replace(/^\uFEFF/, "").trim().replace(/\/+$/g, "").trim();
+}
+
+export function ownerKeyCandidates(raw: string | null | undefined): string[] {
+  if (!raw) return [];
+  const candidates = new Set<string>();
+  const consider = (value: string) => {
+    const cleaned = stripOwnerKeyNoise(value);
+    if (!cleaned) return;
+    candidates.add(cleaned);
+    if (cleaned.includes(" ")) candidates.add(cleaned.replace(/ /g, "+"));
+  };
+
+  consider(raw);
+  let current = raw;
+  for (let i = 0; i < 3; i += 1) {
+    if (!/%[0-9A-Fa-f]{2}/.test(current) && !current.includes("+")) break;
+    try {
+      const decoded = decodeURIComponent(current.replace(/\+/g, "%2B"));
+      if (decoded === current) break;
+      current = decoded;
+      consider(current);
+    } catch {
+      break;
+    }
+  }
+  return [...candidates];
+}
+
+export function ownerTokenMatches(provided: string | null | undefined, expected: string): boolean {
+  const want = stripOwnerKeyNoise(expected);
+  if (!provided || !want || want.length < 16) return false;
+  return ownerKeyCandidates(provided).some((candidate) => safeEqual(candidate, want));
 }
 
 export function normalizeTrackedPath(value: unknown): string | null {

@@ -5,7 +5,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/owner-stats"],
+      disallow: ["/owner-stats", "/owner-stats/"],
     },
   };
 }
